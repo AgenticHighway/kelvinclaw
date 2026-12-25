@@ -45,7 +45,6 @@ make build    # compile WASM and patch plugin.json SHA-256
 make test     # validate manifest structure and capability declarations
 make pack     # create dist/acme.websearch-0.1.0.tar.gz
 make install  # install into local Kelvin plugin home
-make smoke    # end-to-end: build, pack, install, run
 ```
 
 Or equivalently with the script directly:
@@ -56,7 +55,6 @@ cd ./plugin-acme.websearch
 ../scripts/kelvin-plugin-dev.sh test --manifest ./plugin.json
 ../scripts/kelvin-plugin-dev.sh pack --manifest ./plugin.json
 ../scripts/kelvin-plugin-dev.sh install --package ./dist/acme.websearch-0.1.0.tar.gz
-../scripts/kelvin-plugin-dev.sh smoke --manifest ./plugin.json
 ```
 
 The same flow in Docker:
@@ -68,7 +66,7 @@ scripts/plugin-author-docker.sh -- bash -lc '
     --name "Acme Web Search" \
     --runtime wasm_tool_v1
   cd ./plugin-acme.websearch
-  make build test pack install smoke
+  make build test pack install
 '
 ```
 
@@ -153,12 +151,15 @@ any network call. See [Tool Plugin ABI](tool-plugin-abi.md) for full details.
 
 ## Local Install and Run
 
-Local development plugins can stay `unsigned_local`:
+Local development plugins can stay `unsigned_local`. From the repository root:
 
 ```bash
-scripts/kelvin-plugin-dev.sh install --package ./dist/acme.websearch-0.1.0.tar.gz
-scripts/kelvin-plugin-dev.sh smoke --manifest ./plugin.json
+scripts/kelvin-plugin-dev.sh install --package ./plugin-acme.websearch/dist/acme.websearch-0.1.0.tar.gz
+cargo run -p kelvin-cli -- plugin install kelvin.cli    # one-time: kelvin-host needs this plugin
+cargo run -p kelvin-host -- --prompt '[[tool:acme_websearch {}]]' --memory fallback
 ```
+
+The `smoke` command supports model plugins only.
 
 Kelvin prints a warning for `unsigned_local`, but still installs the package so you can
 develop without access to the first-party signing platform.

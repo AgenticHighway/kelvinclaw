@@ -36,10 +36,10 @@ A literal `OVERVIEW.md` was not present in the cloned `KelvinClaw` repository. T
 
 KelvinClaw now formalizes "small core, extensible ecosystem" rules:
 
-- [docs/KELVIN_CORE_SDK.md](docs/KELVIN_CORE_SDK.md): 8-part Kelvin Core SDK implementation.
-- [docs/CORE_ADMISSION_POLICY.md](docs/CORE_ADMISSION_POLICY.md): strict criteria for what can enter `kelvin-core`.
-- [docs/SDK_PRINCIPLES.md](docs/SDK_PRINCIPLES.md): plugin/SDK expectations for stability, safety, and security.
-- [docs/trusted-executive-wasm.md](docs/trusted-executive-wasm.md): trusted host + untrusted skill runtime model.
+- [docs/KELVIN_CORE_SDK.md](docs/architecture/kelvin-core-sdk.md): 8-part Kelvin Core SDK implementation.
+- [docs/CORE_ADMISSION_POLICY.md](docs/architecture/core-admission-policy.md): strict criteria for what can enter `kelvin-core`.
+- [docs/SDK_PRINCIPLES.md](docs/architecture/sdk-principles.md): plugin/SDK expectations for stability, safety, and security.
+- [docs/trusted-executive-wasm.md](docs/architecture/trusted-executive-wasm.md): trusted host + untrusted skill runtime model.
 
 These documents are intended to keep core tiny while making extension surfaces predictable.
 
@@ -129,7 +129,4 @@ Included:
 
 Not included yet:
 
-- WebSocket gateway protocol server
-- provider-specific model adapters (OpenAI/Gemini/etc)
 - full compaction/retry pipeline
-- full plugin loading system

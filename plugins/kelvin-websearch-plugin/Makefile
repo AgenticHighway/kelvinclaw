@@ -4,7 +4,7 @@
 
 PLUGIN_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 MANIFEST   := $(PLUGIN_DIR)plugin.json
-SCRIPTS    := $(PLUGIN_DIR)../scripts
+SCRIPTS    := $(PLUGIN_DIR)../../scripts
 
 ID      := $(shell jq -er '.id'      $(MANIFEST) 2>/dev/null || echo unknown)
 VERSION := $(shell jq -er '.version' $(MANIFEST) 2>/dev/null || echo 0.0.0)

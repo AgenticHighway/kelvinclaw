@@ -14,20 +14,11 @@ export PATH="$PWD/scripts:$PATH"
 Then use:
 
 ```bash
-kelvin plugin new
-kelvin plugin test
-kelvin plugin pack
-kelvin plugin install
-kelvin plugin index-install
-kelvin plugin verify
-kelvin plugin smoke
+kelvin-plugin-dev.sh <new|test|pack|install|index-install|verify|smoke> ...
 ```
 
-Equivalent direct command:
-
-```bash
-scripts/kelvin-plugin-dev.sh <new|test|pack|install|index-install|verify|smoke> ...
-```
+These are developer commands. The `kelvin plugin` CLI covers `install`, `uninstall`,
+`update`, `search`, `info`, `list` and `status`.
 
 If you want a reproducible container instead of local Rust setup, use the
 repo-owned Ubuntu 24.04 author image through:
@@ -56,7 +47,7 @@ For tool plugins, use the dedicated guide:
 
 - [docs/plugins/build-a-tool-plugin.md](build-a-tool-plugin.md)
 
-`kelvin plugin new` creates a working source project for both runtimes with:
+`scripts/kelvin-plugin-dev.sh new` creates a working source project for both runtimes with:
 
 - `plugin.json`
 - `src/lib.rs`
@@ -99,7 +90,7 @@ scripts/plugin-author-docker.sh -- bash -lc 'cd plugins/kelvin-anthropic-plugin 
 Local/community development plugins can stay `unsigned_local`. Kelvin warns on
 install for that quality tier, but still allows the plugin to install.
 
-The supported local loop is:
+The supported local loop is (`smoke` works for model plugins only):
 
 ```bash
 scripts/kelvin-plugin-dev.sh pack --manifest ./plugin.json
@@ -122,7 +113,7 @@ scripts/plugin-sign.sh \
 
 ## Compatibility Matrix
 
-`kelvin plugin test` checks plugin compatibility against one or more core versions:
+`scripts/kelvin-plugin-dev.sh test` checks plugin compatibility against one or more core versions:
 
 ```bash
 scripts/kelvin-plugin-dev.sh test --manifest ./plugin.json --core-versions "0.1.0,0.2.0"

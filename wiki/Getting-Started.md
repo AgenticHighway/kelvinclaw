@@ -89,7 +89,7 @@ Bootstrap:
 ```bash
 git clone https://github.com/AgenticHighway/kelvinclaw.git
 cd kelvinclaw
-kelvin init
+cargo run -p kelvin-cli -- init
 cargo test -p kelvin-sdk
 ```
 
@@ -107,7 +107,7 @@ export PATH="$PWD/scripts:$PATH"
 Bootstrap:
 
 ```bash
-CARGO_TARGET_DIR=target/echo-wasm-skill cargo build --target wasm32-unknown-unknown --manifest-path examples/echo-wasm-skill/Cargo.toml
+CARGO_TARGET_DIR=target/echo-wasm-skill cargo build --target wasm32-unknown-unknown --manifest-path plugins/examples/echo-wasm-skill/Cargo.toml
 cargo run -p kelvin-wasm --bin kelvin-wasm-runner -- --wasm target/echo-wasm-skill/wasm32-unknown-unknown/debug/echo_wasm_skill.wasm --policy-preset locked_down
 scripts/kelvin-plugin-dev.sh new --id acme.echo --name "Acme Echo" --runtime wasm_tool_v1
 scripts/kelvin-plugin-dev.sh test --manifest ./plugin-acme.echo/plugin.json

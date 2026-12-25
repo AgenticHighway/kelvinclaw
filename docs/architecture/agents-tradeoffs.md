@@ -41,7 +41,7 @@ Risk control:
 
 Tradeoff:
 
-- `kelvin plugin verify` validates manifest/layout/tier checks and installability, but full signature trust
+- `scripts/kelvin-plugin-dev.sh verify` validates manifest/layout/tier checks and installability, but full signature trust
   enforcement remains authoritative in runtime loader (`kelvin-brain`).
 
 Why:

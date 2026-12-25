@@ -52,10 +52,11 @@ KELVIN_MODEL_PROVIDER=kelvin.openai
 OPENAI_API_KEY=<your-key>
 ```
 
-For public-facing deployments, generate a gateway token:
+For public-facing deployments, generate a gateway token and paste it into `.env` as the value of
+`KELVIN_GATEWAY_TOKEN` (commands inside `.env` are not run):
 
 ```bash
-KELVIN_GATEWAY_TOKEN=$(openssl rand -hex 32)
+openssl rand -hex 32
 ```
 
 Start the host and gateway:
@@ -152,9 +153,9 @@ docker compose run kelvin-host --prompt "hello"
 
 Expected result:
 
-- `kelvin.cli` and the selected model provider plugin are installed from artifacts baked
-  into the image — no external index or network access required.
-- Running `kelvin-host --prompt "hello" --timeout-ms 3000` works without local Rust setup.
+- `kelvin.cli` and the selected model provider plugin are installed from the plugin index
+  at startup. Each start checks the index, so it needs network access.
+- Running `docker compose run --rm kelvin-host --prompt "hello" --timeout-ms 3000` works without local Rust setup.
 
 ## Track 2: Rust Developer (Runtime Contributor)
 
@@ -176,7 +177,6 @@ cargo test -p kelvin-sdk
 Expected result:
 
 - SDK test suite passes.
-- Local profile boots gateway + memory controller and completes a host run.
 
 ## Track 3: Rust + WASM Plugin Author
 
@@ -229,9 +229,9 @@ scripts/plugin-author-docker.sh -- scripts/test-plugin-author-kit.sh
 Verification:
 
 ```bash
-scripts/kelvin-plugin-dev.sh test --manifest ./plugin-acme.echo/plugin.json
-kelvin plugin install --package ./plugin-acme.echo/dist/acme.echo-0.1.0.tar.gz
-kelvin plugin list
+scripts/kelvin-plugin-dev.sh pack --manifest ./plugin-acme.echo/plugin.json
+cargo run -p kelvin-cli -- plugin install --package ./plugin-acme.echo/dist/acme.echo-0.1.0.tar.gz
+cargo run -p kelvin-cli -- plugin list
 ```
 
 Expected result:
@@ -244,10 +244,9 @@ Expected result:
 
 ## Security and Stability Notes
 
-- First-party plugins (`kelvin.cli`, `kelvin.anthropic`, `kelvin.openrouter`, `kelvin.echo`)
-  are built from source in `plugins/` and baked into the Docker runtime image at build time.
-  The `kelvin-init` container installs them on startup — no external index or signing
-  infrastructure is required for the Docker flow.
+- The first-party plugins in `plugins/` are built from source and baked into the Docker runtime
+  image. On startup, the `kelvin-init` container installs `kelvin.cli` and the selected provider
+  from the plugin index, and then the baked-in plugins.
 - Community and third-party plugins can be installed by setting `KELVIN_PLUGIN_INDEX_URL`
   to point at a community-hosted `index.json`. Signature enforcement is off by default;
   trust policy files can be added to re-enable it per deployment.
