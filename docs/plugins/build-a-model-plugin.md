@@ -104,11 +104,11 @@ scripts/kelvin-plugin-dev.sh new \
 
 ## Local Install And Run
 
-Local development plugins can stay `unsigned_local`:
+Local development plugins can stay `unsigned_local`. From the repository root:
 
 ```bash
-scripts/kelvin-plugin-dev.sh install --package ./dist/acme.anthropic-0.1.0.tar.gz
-scripts/kelvin-plugin-dev.sh smoke --manifest ./plugin.json
+scripts/kelvin-plugin-dev.sh install --package ./plugin-acme.anthropic/dist/acme.anthropic-0.1.0.tar.gz
+scripts/kelvin-plugin-dev.sh smoke --manifest ./plugin-acme.anthropic/plugin.json
 ```
 
 Kelvin prints a warning for `unsigned_local`, but still installs the package so

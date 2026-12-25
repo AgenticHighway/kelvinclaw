@@ -3,10 +3,10 @@
 This is the fastest path to try KelvinClaw from a fresh clone.
 For beginner and WASM-author paths, see [docs/GETTING_STARTED.md](GETTING_STARTED.md).
 
-## 1) Run Kelvin in one command
+## 1) Run Kelvin
 
 ```bash
-kelvin plugin install kelvin.cli
+cargo run -p kelvin-cli -- plugin install kelvin.cli    # one-time
 cargo run -p kelvin-host -- --prompt "hello kelvin" --memory fallback
 ```
 

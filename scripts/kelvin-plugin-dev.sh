@@ -1941,7 +1941,7 @@ cmd_install() {
   for ((i=0; i<${#args[@]}; i++)); do
     if [[ "${args[$i]}" == "--plugin-home" ]]; then
       plugin_home="${args[$((i+1))]}"
-      ((i++))
+      ((++i))
     elif [[ "${args[$i]}" == "--package" ]]; then
       local pkg_path="${args[$((i+1))]}"
       # Resolve to absolute path relative to the caller's CWD (before any cd).
@@ -1949,7 +1949,7 @@ cmd_install() {
         pkg_path="$(cd "$(dirname "${pkg_path}")" && pwd)/$(basename "${pkg_path}")"
       fi
       filtered_args+=("--package" "${pkg_path}")
-      ((i++))
+      ((++i))
     else
       filtered_args+=("${args[$i]}")
     fi
@@ -1992,20 +1992,22 @@ cmd_index_install() {
   local plugin_id="" plugin_home="" trust_policy="" index_url="" install_args=()
   for ((i=0; i<${#args[@]}; i++)); do
     case "${args[$i]}" in
-      --plugin)          plugin_id="${args[$((i+1))]}"; ((i++)) ;;
-      --plugin-home)     plugin_home="${args[$((i+1))]}"; ((i++)) ;;
-      --trust-policy-path) trust_policy="${args[$((i+1))]}"; ((i++)) ;;
-      --index-url)       index_url="${args[$((i+1))]}"; ((i++)) ;;
-      --version|--force) install_args+=("${args[$i]}") ;;
-      --registry-url|--min-quality-tier) ((i++)) ;;  # no equivalent, drop
+      --plugin)          plugin_id="${args[$((i+1))]}"; ((++i)) ;;
+      --plugin-home)     plugin_home="${args[$((i+1))]}"; ((++i)) ;;
+      --trust-policy-path) trust_policy="${args[$((i+1))]}"; ((++i)) ;;
+      --index-url)       index_url="${args[$((i+1))]}"; ((++i)) ;;
+      --version)         install_args+=("--version" "${args[$((i+1))]}"); ((++i)) ;;
+      --force)           install_args+=("--force") ;;
+      --registry-url|--min-quality-tier) ((++i)) ;;  # no equivalent, drop
     esac
   done
   [[ -n "${plugin_id}" ]] || { echo "missing --plugin <id>" >&2; index_install_usage; exit 1; }
   local eff_home="${plugin_home:-${KELVIN_PLUGIN_HOME:-}}"
   local eff_trust="${trust_policy:-${KELVIN_TRUST_POLICY_PATH:-}}"
   local eff_index="${index_url:-${KELVIN_PLUGIN_INDEX_URL:-}}"
+  # Leave the variable unset when no URL is given, so the CLI uses its default index.
+  [[ -z "${eff_index}" ]] || export KELVIN_PLUGIN_INDEX_URL="${eff_index}"
   (cd "${ROOT_DIR}" && KELVIN_PLUGIN_HOME="${eff_home}" KELVIN_TRUST_POLICY_PATH="${eff_trust}" \
-    KELVIN_PLUGIN_INDEX_URL="${eff_index}" \
     cargo run -q -p kelvin-cli -- plugin install "${plugin_id}" "${install_args[@]+"${install_args[@]}"}")
 }
 

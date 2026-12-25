@@ -47,7 +47,7 @@ docker compose --profile tui run --rm kelvin-tui
 ## Interactive One-Off Container
 
 ```bash
-docker compose run kelvin-host
+docker compose run --rm kelvin-host --interactive
 ```
 
 ## Configuring Providers

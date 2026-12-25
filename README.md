@@ -41,6 +41,7 @@ ANTHROPIC_API_KEY=sk-ant-your-api-key-here
 ### Quick Try (local Rust)
 
 ```bash
+cargo run -p kelvin-cli -- plugin install kelvin.cli    # one-time: kelvin-host needs this plugin
 cargo run -p kelvin-host -- --prompt "hello kelvin" --memory fallback
 ```
 
@@ -68,8 +69,8 @@ Choose the onboarding path for your experience level:
 
 See [docs/getting-started/GETTING_STARTED.md](docs/getting-started/GETTING_STARTED.md) for track-specific setup guides.
 
-Plugin authors who prefer Docker over local Rust setup should use the official
-Rust Bookworm image through:
+Plugin authors who prefer Docker over local Rust setup should use the repo-owned
+Ubuntu 24.04 author image through:
 
 ```bash
 scripts/plugin-author-docker.sh -- bash
@@ -147,7 +148,7 @@ kelvin gateway start --foreground
 kelvin gateway status
 kelvin gateway stop
 kelvin gateway restart
-kelvin gateway start -- --bind 0.0.0.0:34617
+kelvin gateway start -- --bind 127.0.0.1:34700    # extra gateway flags go after --
 ```
 
 System service (optional):
@@ -190,7 +191,8 @@ Validated public onboarding:
 - `apps/kelvin-gateway`: secure WebSocket control-plane gateway
 - `crates/*`: core contracts, runtime, SDK, memory API/client/controller, and execution engine
 - first-party plugin distribution repo: `agentichighway/kelvinclaw-plugins`
-- `examples/`: sample source crates for developers
+- `plugins/`: first-party plugin source, with sample crates in `plugins/examples/`
+- `examples/`: prebuilt sample plugin packages
 
 ## Architecture
 
@@ -429,7 +431,7 @@ home on the `kelvin-home` volume.
 After setup:
 
 ```bash
-kelvin-host --prompt "What is KelvinClaw?" --timeout-ms 3000
+docker compose run --rm kelvin-host --prompt "What is KelvinClaw?" --timeout-ms 3000
 ```
 
 Reference docs:
@@ -443,22 +445,6 @@ Tool-trigger pattern for the default model provider:
 [[tool:time]]
 [[tool:hello_tool {"foo":"bar"}]]
 ```
-
-## Remote Build and Test (Optional)
-
-Remote testing is optional. Public clones can run local Docker tests without any private host setup.
-
-Privacy-conscious remote setup:
-
-```bash
-cp .env.example .env
-$EDITOR .env
-```
-
-Notes:
-
-- `.env` and `.env.local` are gitignored; keep personal hosts/IPs there only.
-- `.env` files are parsed as key/value data and are not executed as shell code.
 
 ## Plugin Management
 
@@ -538,26 +524,25 @@ GitHub Actions automation:
 Plugin author workflow (uses `scripts/kelvin-plugin-dev.sh`):
 
 ```bash
-export PATH="$PWD/scripts:$PATH"
-kelvin-plugin new --id acme.echo --name "Acme Echo" --runtime wasm_tool_v1
-kelvin-plugin test --manifest ./plugin-acme.echo/plugin.json
-kelvin-plugin pack --manifest ./plugin-acme.echo/plugin.json
+scripts/kelvin-plugin-dev.sh new --id acme.echo --name "Acme Echo" --runtime wasm_tool_v1
+scripts/kelvin-plugin-dev.sh test --manifest ./plugin-acme.echo/plugin.json
+scripts/kelvin-plugin-dev.sh pack --manifest ./plugin-acme.echo/plugin.json
 kelvin plugin install --package ./plugin-acme.echo/dist/acme.echo-0.1.0.tar.gz
-kelvin plugin verify --package ./plugin-acme.echo/dist/acme.echo-0.1.0.tar.gz
+scripts/kelvin-plugin-dev.sh verify --package ./plugin-acme.echo/dist/acme.echo-0.1.0.tar.gz
 ```
 
 Model-plugin author workflow:
 
 ```bash
-export PATH="$PWD/scripts:$PATH"
-kelvin-plugin new --id acme.anthropic --name "Acme Anthropic" --runtime wasm_model_v1 --provider-profile anthropic.messages
+export PATH="$PWD/scripts:$PATH"    # so the script still resolves after the cd below
+kelvin-plugin-dev.sh new --id acme.anthropic --name "Acme Anthropic" --runtime wasm_model_v1 --provider-profile anthropic.messages
 cd ./plugin-acme.anthropic
 ./build.sh
-kelvin-plugin test --manifest ./plugin.json
-kelvin-plugin pack --manifest ./plugin.json
+kelvin-plugin-dev.sh test --manifest ./plugin.json
+kelvin-plugin-dev.sh pack --manifest ./plugin.json
 kelvin plugin install --package ./dist/acme.anthropic-0.1.0.tar.gz
-kelvin plugin verify --package ./dist/acme.anthropic-0.1.0.tar.gz
-kelvin-plugin smoke --manifest ./plugin.json
+kelvin-plugin-dev.sh verify --package ./dist/acme.anthropic-0.1.0.tar.gz
+kelvin-plugin-dev.sh smoke --manifest ./plugin.json
 ```
 
 Community/local plugins can stay `unsigned_local`. Kelvin warns on install, but
@@ -566,7 +551,7 @@ still allows them to load from a local plugin home.
 For declarative providers on the OpenAI-compatible chat-completions family:
 
 ```bash
-kelvin plugin new \
+scripts/kelvin-plugin-dev.sh new \
   --id acme.openrouter \
   --name "Acme OpenRouter" \
   --runtime wasm_model_v1 \
@@ -622,11 +607,11 @@ scripts/test-docker.sh --final
 Build the sample Rust WASM skill:
 
 ```bash
-cargo build --target wasm32-unknown-unknown --manifest-path examples/echo-wasm-skill/Cargo.toml
+cargo build --target wasm32-unknown-unknown --manifest-path plugins/examples/echo-wasm-skill/Cargo.toml
 ```
 
 Run the sample skill:
 
 ```bash
-cargo run -p kelvin-wasm --bin kelvin-wasm-runner -- --wasm examples/echo-wasm-skill/target/wasm32-unknown-unknown/debug/echo_wasm_skill.wasm
+cargo run -p kelvin-wasm --bin kelvin-wasm-runner -- --wasm plugins/examples/echo-wasm-skill/target/wasm32-unknown-unknown/debug/echo_wasm_skill.wasm
 ```
