@@ -24,13 +24,13 @@ concurrency:
 jobs:
     resolve-version:
         name: Resolve Version
-        runs-on: blacksmith-2vcpu-ubuntu-2404
+        runs-on: ubuntu-24.04
         timeout-minutes: 5
         outputs:
             version: ${{ steps.version.outputs.version }}
         steps:
             - name: Checkout
-              uses: useblacksmith/checkout@41cdeedae8edb2e684ba22896a5fd2a3cb85db6b
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
                   sparse-checkout: Cargo.toml
@@ -56,13 +56,13 @@ jobs:
     verify-release-state:
         name: Verify Release State
         needs: [resolve-version]
-        runs-on: blacksmith-2vcpu-ubuntu-2404
+        runs-on: ubuntu-24.04
         timeout-minutes: 10
         env:
             RELEASE_VERSION: ${{ needs.resolve-version.outputs.version }}
         steps:
             - name: Checkout
-              uses: useblacksmith/checkout@41cdeedae8edb2e684ba22896a5fd2a3cb85db6b
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
 
@@ -95,13 +95,13 @@ jobs:
             fail-fast: false
             matrix:
                 include:
-                    - runner: blacksmith-4vcpu-ubuntu-2404
+                    - runner: ubuntu-24.04
                       target: x86_64-unknown-linux-gnu
-                    - runner: blacksmith-4vcpu-ubuntu-2404-arm
+                    - runner: ubuntu-24.04-arm
                       target: aarch64-unknown-linux-gnu
         steps:
             - name: Checkout
-              uses: useblacksmith/checkout@41cdeedae8edb2e684ba22896a5fd2a3cb85db6b
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
 
@@ -143,20 +143,11 @@ jobs:
                 include:
                     - runner: macos-15-intel
                       target: x86_64-apple-darwin
-                    # Blacksmith macOS runners are Apple Silicon only, so keep
-                    # the x86_64 artifact on GitHub-hosted Intel macOS.
-                    - runner: blacksmith-6vcpu-macos-15
+                    - runner: macos-15
                       target: aarch64-apple-darwin
         steps:
             - name: Checkout
-              if: startsWith(matrix.runner, 'blacksmith-')
-              uses: useblacksmith/checkout@41cdeedae8edb2e684ba22896a5fd2a3cb85db6b
-              with:
-                  persist-credentials: false
-
-            - name: Checkout
-              if: ${{ !startsWith(matrix.runner, 'blacksmith-') }}
-              uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
 
@@ -192,11 +183,11 @@ jobs:
             fail-fast: false
             matrix:
                 include:
-                    - runner: blacksmith-4vcpu-windows-2025
+                    - runner: windows-2025
                       target: x86_64-pc-windows-msvc
         steps:
             - name: Checkout
-              uses: useblacksmith/checkout@41cdeedae8edb2e684ba22896a5fd2a3cb85db6b
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
 
@@ -231,7 +222,7 @@ jobs:
             - build-linux
             - build-macos
             - build-windows
-        runs-on: blacksmith-2vcpu-ubuntu-2404
+        runs-on: ubuntu-24.04
         timeout-minutes: 15
         permissions:
             contents: write
@@ -261,7 +252,7 @@ jobs:
         needs:
             - resolve-version
             - publish
-        runs-on: blacksmith-2vcpu-ubuntu-2404
+        runs-on: ubuntu-24.04
         timeout-minutes: 15
         permissions:
             contents: read
