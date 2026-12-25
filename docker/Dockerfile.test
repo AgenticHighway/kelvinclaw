@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-ARG RUST_VERSION=1.93.1
+ARG RUST_VERSION=1.100.1
 ARG DEBIAN_FLAVOR=bookworm
 
 FROM rust:${RUST_VERSION}-${DEBIAN_FLAVOR} AS toolchain

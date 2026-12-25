@@ -6,7 +6,7 @@ source "${ROOT_DIR}/scripts/lib/docker-cache.sh"
 
 IMAGE_TAG="${KELVIN_PLUGIN_AUTHOR_DOCKER_IMAGE:-kelvinclaw-plugin-author:ubuntu-2404}"
 DOCKERFILE="${KELVIN_PLUGIN_AUTHOR_DOCKERFILE:-${ROOT_DIR}/docker/Dockerfile.plugin-author}"
-RUST_VERSION="${KELVIN_PLUGIN_AUTHOR_RUST_VERSION:-1.93.1}"
+RUST_VERSION="${KELVIN_PLUGIN_AUTHOR_RUST_VERSION:-1.100.1}"
 BUILDER_NAME="${KELVIN_PLUGIN_AUTHOR_BUILDER:-kelvinclaw-plugin-author}"
 BUILD_CACHE_DIR="${KELVIN_PLUGIN_AUTHOR_BUILD_CACHE_DIR:-$(kelvin_docker_buildx_cache_dir "${ROOT_DIR}" "plugin-author-image")}"
 WORK_DIR="/work"
