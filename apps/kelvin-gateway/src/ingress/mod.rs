@@ -402,11 +402,9 @@ pub(crate) fn decode_hex(input: &str) -> Result<Vec<u8>, String> {
         return Err("hex input must contain an even number of characters".to_string());
     }
     let mut bytes = Vec::with_capacity(normalized.len() / 2);
-    let mut chars = normalized.as_bytes().chunks_exact(2);
-    for pair in &mut chars {
-        let high = decode_hex_nibble(pair[0])?;
-        let low = decode_hex_nibble(pair[1])?;
-        bytes.push((high << 4) | low);
+    let (pairs, _) = normalized.as_bytes().as_chunks::<2>();
+    for [high, low] in pairs {
+        bytes.push((decode_hex_nibble(*high)? << 4) | decode_hex_nibble(*low)?);
     }
     Ok(bytes)
 }

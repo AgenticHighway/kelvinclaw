@@ -53,6 +53,11 @@ impl LoadedMemoryModule {
 
         let mut wasmtime_cfg = Config::new();
         wasmtime_cfg.consume_fuel(true);
+        // Wasmtime 47 turned these proposals on by default. The memory module ABI does
+        // not use them, so keep accepting the same modules as before.
+        wasmtime_cfg.wasm_gc(false);
+        wasmtime_cfg.wasm_function_references(false);
+        wasmtime_cfg.wasm_exceptions(false);
         let engine = Engine::new(&wasmtime_cfg)
             .map_err(|err| KelvinError::Backend(format!("engine init failed: {err}")))?;
         let module = Module::new(&engine, wasm_bytes)

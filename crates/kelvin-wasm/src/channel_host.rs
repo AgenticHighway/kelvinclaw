@@ -4,7 +4,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use kelvin_core::{KelvinError, KelvinResult};
 use serde_json::Value;
-use wasmtime::{Caller, Config, Engine, Linker, Memory, Module, Store};
+use wasmtime::{Caller, Engine, Linker, Memory, Module, Store};
 
 use crate::consts::CHANNEL_LOG_MAX_BYTES;
 
@@ -65,9 +65,8 @@ impl WasmChannelHost {
     }
 
     pub fn try_new() -> KelvinResult<Self> {
-        let mut config = Config::new();
-        config.consume_fuel(true);
-        let engine = Engine::new(&config).map_err(|err| backend("create engine", err))?;
+        let engine =
+            Engine::new(&crate::engine_config()).map_err(|err| backend("create engine", err))?;
         Ok(Self { engine })
     }
 
