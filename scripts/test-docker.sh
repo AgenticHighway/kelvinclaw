@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "${ROOT_DIR}/scripts/lib/docker-cache.sh"
 DOCKERFILE="${KELVIN_DOCKERFILE:-${ROOT_DIR}/docker/Dockerfile.test}"
-RUST_VERSION="${KELVIN_RUST_VERSION:-1.93.1}"
+RUST_VERSION="${KELVIN_RUST_VERSION:-1.100.1}"
 LANE="${KELVIN_DOCKER_LANE:-full}" # quick | full
 CLEAN="0"
 FINAL="0"

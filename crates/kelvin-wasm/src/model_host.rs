@@ -9,7 +9,7 @@ use kelvin_core::{
 };
 use serde_json::{json, Value};
 use url::Url;
-use wasmtime::{Caller, Config, Engine, Linker, Memory, Module, Store};
+use wasmtime::{Caller, Engine, Linker, Memory, Module, Store};
 
 use crate::consts;
 
@@ -517,9 +517,8 @@ impl WasmModelHost {
     pub fn try_new_with_transport(
         transport: Arc<dyn OpenAiResponsesTransport>,
     ) -> KelvinResult<Self> {
-        let mut config = Config::new();
-        config.consume_fuel(true);
-        let engine = Engine::new(&config).map_err(|err| backend("create engine", err))?;
+        let engine =
+            Engine::new(&crate::engine_config()).map_err(|err| backend("create engine", err))?;
         Ok(Self { engine, transport })
     }
 
