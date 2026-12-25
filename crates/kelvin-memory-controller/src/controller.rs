@@ -780,6 +780,7 @@ mod tests {
 
     use crate::config::MemoryControllerConfig;
     use crate::controller::{now_secs, MemoryController};
+    use crate::module_runtime::{LoadedMemoryModule, ModuleRuntimeConfig};
     use crate::provider::ProviderRegistry;
 
     const TEST_PRIVATE_KEY_DER_B64: &str =
@@ -931,6 +932,24 @@ mod tests {
             session_id: "session-a".to_string(),
             module_id: "memory.echo".to_string(),
         }
+    }
+
+    #[test]
+    fn rejects_modules_using_gc() {
+        let wasm = wat::parse_str("(module (type (struct (field i32))))").expect("compile wat");
+        let config = ModuleRuntimeConfig {
+            max_module_bytes: 1024,
+            max_memory_pages: 1,
+            default_fuel: 5_000,
+            default_timeout_ms: 150,
+        };
+        let err = LoadedMemoryModule::new(sample_manifest(vec![]), &wasm, config)
+            .err()
+            .expect("module must not compile");
+        assert!(
+            err.to_string().contains("invalid wasm module"),
+            "unexpected error: {err}"
+        );
     }
 
     async fn controller_with_module(wasm: Vec<u8>) -> Arc<MemoryController> {

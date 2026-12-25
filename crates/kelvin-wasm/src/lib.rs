@@ -161,6 +161,18 @@ impl HostState {
     }
 }
 
+/// Engine settings shared by the skill, model and channel hosts.
+pub(crate) fn engine_config() -> Config {
+    let mut config = Config::new();
+    config.consume_fuel(true);
+    // Wasmtime 47 turned these proposals on by default. No Kelvin ABI uses them,
+    // so keep accepting the same modules as before.
+    config.wasm_gc(false);
+    config.wasm_function_references(false);
+    config.wasm_exceptions(false);
+    config
+}
+
 #[derive(Clone)]
 pub struct WasmSkillHost {
     engine: Engine,
@@ -178,9 +190,7 @@ impl WasmSkillHost {
     }
 
     pub fn try_new() -> KelvinResult<Self> {
-        let mut config = Config::new();
-        config.consume_fuel(true);
-        let engine = Engine::new(&config).map_err(|err| backend("create engine", err))?;
+        let engine = Engine::new(&engine_config()).map_err(|err| backend("create engine", err))?;
         Ok(Self { engine })
     }
 
@@ -853,6 +863,34 @@ mod tests {
             .is_empty());
         assert!(SandboxPreset::HardwareControl.policy().allow_move_servo);
         assert!(!SandboxPreset::HardwareControl.policy().allow_fs_read);
+    }
+
+    #[test]
+    fn rejects_modules_using_gc_or_exceptions() {
+        let gc = parse_wat(
+            r#"
+            (module
+              (type $s (struct (field i32)))
+              (func (export "run") (result i32)
+                (struct.get $s 0 (struct.new $s (i32.const 0)))))
+            "#,
+        );
+        let exceptions = parse_wat(
+            r#"
+            (module
+              (tag $t)
+              (func (export "run") (result i32) (throw $t)))
+            "#,
+        );
+        for wasm in [gc, exceptions] {
+            let err = WasmSkillHost::new()
+                .run_bytes(&wasm, SandboxPolicy::locked_down())
+                .expect_err("module must not compile");
+            assert!(
+                err.to_string().contains("compile wasm module"),
+                "unexpected error: {err}"
+            );
+        }
     }
 
     #[test]
