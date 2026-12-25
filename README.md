@@ -86,9 +86,8 @@ The release workflow produces:
 - `windows-x86_64` zip bundles
 - matching SHA-256 files for every artifact
 
-Linux and Windows builds run on Blacksmith runners. macOS builds run on
-GitHub-hosted macOS runners. macOS artifacts are intentionally unsigned and
-unnotarized in this phase.
+All builds run on GitHub-hosted runners. macOS artifacts are intentionally
+unsigned and unnotarized in this phase.
 
 Latest public release:
 
@@ -533,7 +532,7 @@ Trust policy is stored at `~/.kelvinclaw/trusted_publishers.json`. The `kelvin p
 GitHub Actions automation:
 
 - `.github/workflows/memory-kms-smoke.yml` runs the live AWS KMS memory signer
-  roundtrip through GitHub OIDC on a Blacksmith runner.
+  roundtrip through GitHub OIDC on a GitHub-hosted runner.
 
 Plugin author workflow (uses `scripts/kelvin-plugin-dev.sh`):
 
